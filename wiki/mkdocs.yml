@@ -37,6 +37,7 @@ nav:
   - Benchmarks: benchmarks/index.md
   - Logs & Docs:
       - Hermes WebUI/SSH: logs-and-docs/hermes-webui-ssh-atlas.md
+      - Card Link Checker: logs-and-docs/card-link-checker.md
 
 not_in_nav: |
   /projects/*.md

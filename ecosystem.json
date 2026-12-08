@@ -35,13 +35,14 @@
       {
         "id": "portal",
         "label": "Internal Ecosystem",
-        "publicUrl": "https://portal.drewbefree.com/ecosystem/",
-        "origin": "http://127.0.0.1/ecosystem/",
-        "fallbackUrl": "http://atlas/ecosystem/",
+        "publicUrl": "https://world.drewbefree.com/index.html",
+        "origin": "http://127.0.0.1:8137/index.html",
+        "fallbackUrl": "http://atlas/ecosystem/index.html",
         "aliases": [
-          "http://atlas/"
+          "http://atlas/",
+          "http://atlas/ecosystem/"
         ],
-        "access": "cloudflare-access"
+        "access": "pin-gated-cloudflare-tunnel"
       },
       {
         "id": "wiki",
@@ -58,25 +59,20 @@
         "origin": "http://100.71.165.80:3027",
         "fallbackUrl": "http://100.71.165.80:3027/",
         "aliases": [
-          "http://atlas:3027",
-          "http://atlas:3027/",
-          "http://127.0.0.1:3027",
-          "http://10.0.0.91:3027"
+          "http://100.71.165.80:3027/"
         ],
         "access": "cloudflare-access"
       },
       {
         "id": "mission-control-dashboard",
         "label": "Mission Control",
-        "publicUrl": "https://portal.drewbefree.com/mission-control/",
+        "publicUrl": "http://100.71.165.80:8096/dashboard/",
         "origin": "http://127.0.0.1:8096/dashboard/",
         "fallbackUrl": "http://100.71.165.80:8096/dashboard/",
         "aliases": [
-          "http://10.0.0.145:8096/dashboard/",
-          "http://atlas:8096/dashboard/",
-          "http://127.0.0.1:8096/dashboard/"
+          "http://100.71.165.80:8096/dashboard/"
         ],
-        "access": "tailscale-only-pending-cloudflare-access"
+        "access": "tailscale-only-systemd"
       },
       {
         "id": "grafana",
@@ -129,15 +125,15 @@
       {
         "id": "hermes",
         "label": "Hermes",
-        "publicUrl": "https://hermes.drewbefree.com/",
-        "origin": "http://127.0.0.1:9119",
+        "publicUrl": "https://hermes.drewbefree.com",
+        "origin": "https://hermes.drewbefree.com",
         "fallbackUrl": "http://100.71.165.80:9119/",
         "aliases": [
+          "https://hermes.drewbefree.com",
           "http://100.71.165.80:9119",
-          "http://atlas:9119",
           "http://localhost:9119"
         ],
-        "access": "cloudflare-access"
+        "access": "tailscale-webui-password"
       }
     ]
   },
@@ -968,8 +964,7 @@
       "localPath": "C:\\Users\\drewb\\Documents\\GitHub\\agents\\lead-gen-agent",
       "liveUrls": [
         "http://100.71.165.80:3027",
-        "http://100.71.165.80:3027/",
-        "http://atlas:3027"
+        "http://100.71.165.80:3027/"
       ],
       "docs": [
         {
@@ -1106,8 +1101,7 @@
       "displayName": "Interactive Setup",
       "category": "agent",
       "visibility": "private",
-      "summary": "Architecture and setup documentation for the homelab AI stack.",
-      "githubUrl": "https://github.com/DrewBeFree/interactive-setup",
+      "summary": "Architecture/setup documentation tracked locally; upstream GitHub repository is not currently present.",
       "localPath": "C:\\Users\\drewb\\Documents\\GitHub\\agents\\interactive-setup",
       "liveUrls": [],
       "docs": [
@@ -1131,11 +1125,9 @@
       "statusControl": {
         "state": "docs-only",
         "checks": [
-          "github",
           "docs"
         ],
         "actions": [
-          "open",
           "edit"
         ]
       }
@@ -1145,12 +1137,10 @@
       "displayName": "Recap Agents",
       "category": "agent",
       "visibility": "private",
-      "summary": "Meeting recap pipeline that updates knowledge and dashboard outputs.",
+      "summary": "Meeting recap pipeline tracked locally/private repo; no live GitHub Pages dashboard currently resolves.",
       "githubUrl": "https://github.com/DrewBeFree/recap-agents",
       "localPath": "C:\\Users\\drewb\\Documents\\GitHub\\agents\\recap-agents",
-      "liveUrls": [
-        "https://drewbefree.github.io/recap-agents/"
-      ],
+      "liveUrls": [],
       "docs": [
         {
           "label": "Agent docs",
@@ -1166,11 +1156,6 @@
           "type": "scheduled-pipeline",
           "host": "atlas",
           "notes": "Pipeline plus GitHub Pages dashboard."
-        },
-        {
-          "type": "github-pages",
-          "host": "github",
-          "url": "https://drewbefree.github.io/recap-agents/"
         }
       ],
       "publicCommandCenter": false,
@@ -1178,15 +1163,12 @@
         "state": "tracked",
         "checks": [
           "pipeline",
-          "dashboard",
           "logs"
         ],
         "actions": [
-          "open",
           "status",
           "run",
-          "logs",
-          "deploy"
+          "logs"
         ]
       }
     },
@@ -1331,35 +1313,22 @@
       "displayName": "Firecrawl",
       "category": "infrastructure",
       "visibility": "private",
-      "summary": "Self-hosted web crawling/scraping service used by Atlas research and archive workflows.",
-      "githubUrl": "https://github.com/DrewBeFree/firecrawl",
+      "summary": "Firecrawl workspace tracked locally; no DrewBeFree GitHub repo or self-hosted Atlas runtime currently resolves.",
       "localPath": "C:\\Users\\drewb\\Documents\\GitHub\\firecrawl",
-      "liveUrls": [
-        "http://127.0.0.1:3002"
-      ],
-      "docs": [
-        {
-          "label": "Repository README",
-          "url": "https://github.com/DrewBeFree/firecrawl/blob/main/README.md"
-        }
-      ],
+      "liveUrls": [],
+      "docs": [],
       "deployTargets": [
         {
-          "type": "self-hosted-service",
+          "type": "workspace",
           "host": "atlas",
-          "url": "http://127.0.0.1:3002",
-          "notes": "Local-only Firecrawl runtime; not exposed publicly."
+          "notes": "No service is currently listening on the old :3002 endpoint."
         }
       ],
       "publicCommandCenter": false,
       "statusControl": {
         "state": "tracked",
-        "checks": [
-          "github",
-          "docs"
-        ],
+        "checks": [],
         "actions": [
-          "open",
           "review"
         ]
       }
@@ -1511,16 +1480,10 @@
       "displayName": "Yes",
       "category": "app",
       "visibility": "public",
-      "summary": "Small app/experiment repository tracked in the DrewBeFree ecosystem.",
-      "githubUrl": "https://github.com/DrewBeFree/yes",
+      "summary": "Small app/experiment tracked locally; no DrewBeFree GitHub repo or public runtime currently resolves.",
       "localPath": "C:\\Users\\drewb\\Documents\\GitHub\\apps\\yes",
       "liveUrls": [],
-      "docs": [
-        {
-          "label": "Repository README",
-          "url": "https://github.com/DrewBeFree/yes/blob/main/README.md"
-        }
-      ],
+      "docs": [],
       "deployTargets": [
         {
           "type": "static-app",
@@ -1531,12 +1494,8 @@
       "publicCommandCenter": false,
       "statusControl": {
         "state": "tracked",
-        "checks": [
-          "github",
-          "docs"
-        ],
+        "checks": [],
         "actions": [
-          "open",
           "review"
         ]
       }
@@ -1550,7 +1509,6 @@
       "host": "atlas",
       "visibility": "private",
       "liveUrls": [
-        "ssh://drew@10.0.0.105",
         "ssh://drew@100.71.165.80"
       ],
       "ports": [
@@ -1612,22 +1570,19 @@
       "type": "docker-control",
       "host": "atlas",
       "visibility": "sensitive",
-      "liveUrls": [
-        "https://atlas:9443",
-        "https://100.71.165.80:9443"
-      ],
+      "liveUrls": [],
       "ports": [
         9443
       ],
       "statusControl": {
-        "state": "live",
+        "state": "configured-not-exposed",
         "actions": [
-          "open",
           "status",
           "restart",
           "logs"
         ]
-      }
+      },
+      "summary": "Portainer container/control plane tracked, but the old HTTPS :9443 URL is not currently reachable."
     },
     {
       "id": "leantime",
@@ -1637,7 +1592,6 @@
       "visibility": "private",
       "summary": "Private planning cockpit for cross-project roadmap, task, and current-state tracking.",
       "liveUrls": [
-        "http://atlas:8095",
         "http://100.71.165.80:8095"
       ],
       "ports": [
@@ -1738,7 +1692,7 @@
       "visibility": "private",
       "summary": "Standalone Hermes WebUI for browser access and the Hermex iOS client. Tailscale-only with WebUI password auth.",
       "liveUrls": [
-        "http://100.71.165.80:9121"
+        "https://hermes.drewbefree.com"
       ],
       "ports": [
         9121
@@ -1761,10 +1715,6 @@
       ],
       "docs": [
         {
-          "label": "Hermes WebUI README",
-          "url": "https://github.com/nesquena/hermes-webui/blob/main/README.md"
-        },
-        {
           "label": "Hermex setup site",
           "url": "https://hermexapp.com/"
         }
@@ -1774,7 +1724,7 @@
           "type": "user-systemd-service",
           "host": "atlas",
           "path": "/home/drew/.config/systemd/user/hermes-webui.service",
-          "url": "http://100.71.165.80:9121",
+          "url": "https://hermes.drewbefree.com",
           "notes": "Runs /home/drew/services/hermes-webui on Atlas bound to the Tailscale IP only. Password stored outside git."
         }
       ],
@@ -1794,18 +1744,17 @@
       "type": "out-of-band-management",
       "host": "atlas",
       "visibility": "sensitive",
-      "liveUrls": [
-        "https://10.0.0.38"
-      ],
+      "liveUrls": [],
       "ports": [
         443
       ],
       "statusControl": {
-        "state": "available",
+        "state": "recorded-offline",
         "actions": [
-          "open"
+          "review"
         ]
-      }
+      },
+      "summary": "Atlas iDRAC management endpoint recorded but not reachable from Atlas during portal link check."
     },
     {
       "id": "ollama",
@@ -1834,20 +1783,18 @@
       "type": "ai-ui",
       "host": "alienware",
       "visibility": "private",
-      "liveUrls": [
-        "http://localhost:8080"
-      ],
+      "liveUrls": [],
       "ports": [
         8080
       ],
       "statusControl": {
         "state": "local",
         "actions": [
-          "open",
           "status",
           "logs"
         ]
-      }
+      },
+      "summary": "Alienware-local Open WebUI; not advertised as a clickable world portal URL from Atlas."
     },
     {
       "id": "openclaw",
@@ -1855,20 +1802,18 @@
       "type": "ai-gateway",
       "host": "alienware",
       "visibility": "private",
-      "liveUrls": [
-        "http://127.0.0.1:18789"
-      ],
+      "liveUrls": [],
       "ports": [
         18789
       ],
       "statusControl": {
-        "state": "dev",
+        "state": "legacy-local",
         "actions": [
           "status",
-          "restart",
           "logs"
         ]
-      }
+      },
+      "summary": "Legacy Alienware-local OpenClaw endpoint; not advertised as a clickable world portal URL from Atlas."
     },
     {
       "id": "atlas-storage-map",
@@ -1981,7 +1926,7 @@
       "visibility": "private",
       "summary": "Atlas-hosted planning cockpit seeded with current infra, app, testing, and ecosystem work.",
       "liveUrls": [
-        "http://atlas:8095"
+        "http://100.71.165.80:8095"
       ],
       "statusControl": {
         "state": "live",
@@ -2033,14 +1978,11 @@
       "id": "recap-agents-dashboard",
       "name": "Recap Agents Dashboard",
       "visibility": "private",
-      "summary": "Kybernet meeting recap dashboard generated by recap-agents.",
-      "liveUrls": [
-        "https://drewbefree.github.io/recap-agents/"
-      ],
+      "summary": "Recap Agents dashboard record retained; old GitHub Pages URL no longer resolves.",
+      "liveUrls": [],
       "statusControl": {
-        "state": "tracked",
+        "state": "tracked-no-live-url",
         "actions": [
-          "open",
           "run",
           "deploy"
         ]

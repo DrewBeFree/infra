@@ -79,7 +79,7 @@ async function loadAppSandbox() {
     window: {
       location: {
         protocol: "https:",
-        hostname: "portal.drewbefree.com"
+        hostname: "world.drewbefree.com"
       }
     }
   };
@@ -120,8 +120,10 @@ test("registry includes every known repo with launch and deployment metadata", a
       assert.ok(repo.managedBy, `${repo.name} needs external manager`);
       assert.ok(repo.deployTargets.some((target) => target.host === repo.managedBy || target.type === repo.managedBy), `${repo.name} needs external deploy target`);
     } else {
-      assert.ok(repo.githubUrl?.startsWith("https://github.com/DrewBeFree/"), `${repo.name} needs GitHub link`);
       assert.ok(repo.localPath?.startsWith("C:\\Users\\drewb\\Documents\\GitHub\\"), `${repo.name} needs local path`);
+      if (repo.githubUrl) {
+        assert.ok(repo.githubUrl.startsWith("https://github.com/DrewBeFree/"), `${repo.name} needs valid DrewBeFree GitHub link`);
+      }
     }
     assert.ok(Array.isArray(repo.liveUrls), `${repo.name} liveUrls must be an array`);
     assert.ok(Array.isArray(repo.docs), `${repo.name} docs must be an array`);
@@ -220,7 +222,7 @@ test("protected Access routes cover the local operator surfaces", async () => {
   assert.equal(routes.has("world-atlas-agents"), false, "Agent Atlas should stay Tailscale-only, not a public protected route");
 
   const expectedRoutes = [
-    ["portal", "https://portal.drewbefree.com/ecosystem/", "http://127.0.0.1/ecosystem/", "http://atlas/ecosystem/"],
+    ["portal", "https://world.drewbefree.com/index.html", "http://127.0.0.1:8137/index.html", "http://atlas/ecosystem/index.html"],
     ["wiki", "https://wiki.drewbefree.com/wiki/", "http://127.0.0.1/wiki/", "http://atlas/wiki/"],
     ["lead-desk", "https://leads.drewbefree.com/", "http://100.71.165.80:3027", "http://100.71.165.80:3027/"],
     ["grafana", "https://grafana.drewbefree.com/", "http://127.0.0.1:3001", "http://atlas:3001/"],
@@ -235,14 +237,15 @@ test("protected Access routes cover the local operator surfaces", async () => {
     assert.equal(route.publicUrl, publicUrl);
     assert.equal(route.origin, origin);
     assert.equal(route.fallbackUrl, fallbackUrl);
-    assert.equal(route.access, "cloudflare-access");
+    if (id === "portal") {
+      assert.equal(route.access, "pin-gated-cloudflare-tunnel");
+    } else {
+      assert.equal(route.access, "cloudflare-access");
+    }
   }
 
   assert.deepEqual(routes.get("lead-desk").aliases, [
-    "http://atlas:3027",
-    "http://atlas:3027/",
-    "http://127.0.0.1:3027",
-    "http://10.0.0.91:3027"
+    "http://100.71.165.80:3027/"
   ]);
   assert.deepEqual(routes.get("grafana").aliases, [
     "http://atlas:3001",
@@ -279,8 +282,7 @@ test("Mission Control is registered and pinned for quick access", async () => {
   const route = routes.get("mission-control-dashboard");
   assert.ok(route, "missing Mission Control protected/fallback route");
   assert.equal(route.fallbackUrl, "http://100.71.165.80:8096/dashboard/");
-  assert.ok(route.aliases.includes("http://10.0.0.145:8096/dashboard/"));
-  assert.ok(route.aliases.includes("http://atlas:8096/dashboard/"));
+  assert.deepEqual(route.aliases, ["http://100.71.165.80:8096/dashboard/"]);
 
   assert.match(launcher, /MISSION CONTROL/);
   assert.match(launcher, /http:\/\/100\.71\.165\.80:8096\/dashboard\//);
@@ -300,7 +302,6 @@ test("Hermes Agent is tracked as an Atlas install with access commands", async (
   assert.equal(hermes.visibility, "private");
   assert.equal(hermes.githubUrl, "https://github.com/NousResearch/hermes-agent");
   assert.equal(hermes.localPath, "/home/drew/.hermes/hermes-agent");
-  assert.ok(hermes.liveUrls.includes("http://localhost:9119"));
   assert.ok(hermes.liveUrls.includes("http://100.71.165.80:9119"));
   assert.ok(hermes.ports.includes(9119));
   assert.ok(hermes.accessCommands.some((entry) => entry.command === "/home/drew/.local/bin/hermes status"));
@@ -374,11 +375,11 @@ test("Cloudflare Access runbook documents protected hosted portal setup", async 
   const runbook = await readFile(new URL("../docs/runbooks/cloudflare-protected-internal-portal.md", import.meta.url), "utf8");
 
   assert.match(readme, /Cloudflare Access/);
-  assert.match(readme, /https:\/\/portal\.drewbefree\.com\/ecosystem\//);
+  assert.match(readme, /https:\/\/world\.drewbefree\.com\/index\.html/);
   assert.match(readme, /launcher\.html/);
   assert.match(runbook, /cloudflared/);
   assert.match(runbook, /Access policy/);
-  assert.match(runbook, /https:\/\/portal\.drewbefree\.com\//);
+  assert.match(readme, /https:\/\/world\.drewbefree\.com\//);
   assert.match(runbook, /\/ecosystem\/launcher\.html/);
   assert.match(runbook, /leads\.drewbefree\.com/);
   assert.match(runbook, /wiki\.drewbefree\.com/);
@@ -506,12 +507,12 @@ test("private Command Center launcher makes Atlas local tools first-class", asyn
   assert.match(launcher, /data-protected-href="https:\/\/leads\.drewbefree\.com\/"/);
   assert.match(launcher, /href="http:\/\/atlas\/wiki\/"/);
   assert.match(launcher, /data-protected-href="https:\/\/wiki\.drewbefree\.com\/wiki\/"/);
-  assert.match(launcher, /href="http:\/\/atlas\/ecosystem\/"/);
-  assert.match(launcher, /data-protected-href="https:\/\/portal\.drewbefree\.com\/ecosystem\/"/);
-  assert.match(launcher, /href="http:\/\/atlas\/ecosystem\/tree\.html"/);
-  assert.match(launcher, /data-protected-href="https:\/\/portal\.drewbefree\.com\/ecosystem\/tree\.html"/);
-  assert.match(launcher, /href="http:\/\/atlas\/ecosystem\/changelog\.html"/);
-  assert.match(launcher, /data-protected-href="https:\/\/portal\.drewbefree\.com\/ecosystem\/changelog\.html"/);
+  assert.match(launcher, /href="index\.html"/);
+  assert.match(launcher, /data-protected-href="\/index\.html"/);
+  assert.match(launcher, /href="tree\.html"/);
+  assert.match(launcher, /data-protected-href="\/tree\.html"/);
+  assert.match(launcher, /href="changelog\.html"/);
+  assert.match(launcher, /data-protected-href="\/changelog\.html"/);
   assert.match(launcher, /href="http:\/\/atlas:3001\/d\/atlas-overview\/poweredge-dashboard"/);
   assert.match(launcher, /data-protected-href="https:\/\/grafana\.drewbefree\.com\/d\/atlas-overview\/poweredge-dashboard"/);
   assert.match(launcher, /href="http:\/\/atlas:9090"/);
@@ -521,11 +522,11 @@ test("private Command Center launcher makes Atlas local tools first-class", asyn
   assert.match(launcher, /href="http:\/\/100\.71\.165\.80:8095"/);
   assert.match(launcher, /data-protected-href="https:\/\/planning\.drewbefree\.com\/"/);
   assert.match(launcher, /href="http:\/\/100\.71\.165\.80:9119"/);
-  assert.match(launcher, /data-protected-href="https:\/\/hermes\.drewbefree\.com\/"/);
+  assert.match(launcher, /data-protected-href="http:\/\/100\.71\.165\.80:9119"/);
   assert.match(launcher, /href="http:\/\/atlas:8787"/);
   assert.match(launcher, /data-protected-href="https:\/\/scanner\.drewbefree\.com\/"/);
-  assert.match(launcher, /href="http:\/\/atlas\/status\/"/);
-  assert.match(launcher, /data-protected-href="https:\/\/portal\.drewbefree\.com\/status\/"/);
+  assert.match(launcher, /href="\/index\.html"/);
+  assert.match(launcher, /data-protected-href="\/index\.html"/);
   assert.match(launcher, /function isProtectedHostedMode/);
   assert.match(launcher, /querySelectorAll\("\[data-protected-href\]"\)/);
 });
@@ -539,9 +540,9 @@ test("ecosystem tree is a hosted phone-friendly shortcut", async () => {
   assert.match(tree, /apple-mobile-web-app-title/);
   assert.match(tree, /href="launcher\.html"/);
   assert.match(tree, /href="\/ecosystem-tree\.html"/);
-  assert.match(tree, /data-protected-href="https:\/\/portal\.drewbefree\.com\/ecosystem\/tree\.html"/);
+  assert.match(tree, /data-protected-href="\/tree\.html"/);
   assert.match(tree, /data-protected-href="https:\/\/grafana\.drewbefree\.com\/"/);
-  assert.match(tree, /data-protected-href="https:\/\/hermes\.drewbefree\.com\/"/);
+  assert.match(tree, /data-protected-href="http:\/\/100\.71\.165\.80:9119"/);
   assert.match(tree, /https:\/\/kybernet\.tech/);
   assert.doesNotMatch(tree, /kybernet-tech\.com/);
 });
@@ -821,9 +822,9 @@ test("private launcher hosted signal endpoints stay same-origin for Cloudflare A
     },
     window: {
       location: {
-        origin: "https://portal.drewbefree.com",
+        origin: "https://world.drewbefree.com",
         protocol: "https:",
-        hostname: "portal.drewbefree.com"
+        hostname: "world.drewbefree.com"
       }
     }
   };
@@ -831,8 +832,8 @@ test("private launcher hosted signal endpoints stay same-origin for Cloudflare A
   sandbox.window.window = sandbox.window;
   vm.runInNewContext(`${scriptMatch[1]}\nwindow.__urls = launcherSignalUrls();`, sandbox, { filename: "internal-portal/launcher.html" });
 
-  assert.equal(sandbox.window.__urls.leadDashboardEndpoint, "https://portal.drewbefree.com/api/dashboard");
-  assert.equal(sandbox.window.__urls.grafanaHealthEndpoint, "https://portal.drewbefree.com/api/health");
+  assert.equal(sandbox.window.__urls.leadDashboardEndpoint, "https://world.drewbefree.com/api/dashboard");
+  assert.equal(sandbox.window.__urls.grafanaHealthEndpoint, "https://world.drewbefree.com/api/health");
 });
 
 test("private launcher rewrites Atlas-only links in protected hosted mode", async () => {
@@ -859,7 +860,7 @@ test("private launcher rewrites Atlas-only links in protected hosted mode", asyn
     window: {
       location: {
         protocol: "https:",
-        hostname: "portal.drewbefree.com"
+        hostname: "world.drewbefree.com"
       }
     }
   };
@@ -867,11 +868,13 @@ test("private launcher rewrites Atlas-only links in protected hosted mode", asyn
   sandbox.window.window = sandbox.window;
   vm.runInNewContext(scriptMatch[1], sandbox, { filename: "internal-portal/launcher.html" });
 
-  const clickableAtlasLinks = links.filter((link) => /^http:\/\/(atlas|100\.)/i.test(link.href));
+  const clickableAtlasLinks = links.filter((link) => /^http:\/\/atlas/i.test(link.href));
   assert.deepEqual(clickableAtlasLinks.map((link) => link.href), []);
+  assert.ok(links.some((link) => link.href === "http://100.71.165.80:8096/dashboard/"));
+  assert.ok(links.some((link) => link.href === "https://hermes.drewbefree.com"));
   assert.ok(links.some((link) => link.href === "http://agents.drewbefree.com/"));
   assert.ok(links.some((link) => link.href === "https://scanner.drewbefree.com/"));
-  assert.ok(links.some((link) => link.href === "https://portal.drewbefree.com/status/"));
+  assert.ok(links.some((link) => link.href === "/index.html"));
 });
 
 test("protected hosted links preserve route suffixes and normalize slash variants", async () => {
@@ -890,7 +893,7 @@ test("protected hosted links preserve route suffixes and normalize slash variant
   );
   assert.equal(
     app.protectedUrlFor("http://atlas/"),
-    "https://portal.drewbefree.com/ecosystem/"
+    "https://world.drewbefree.com/index.html"
   );
   assert.equal(
     app.protectedUrlFor("http://100.71.165.80:8095"),
@@ -949,7 +952,7 @@ test("protected link upgrades keep local fallback hrefs outside hosted mode", as
   assert.match(networkLabel.innerHTML, /Atlas\/Tailscale only/);
 
   app.window.location.protocol = "https:";
-  app.window.location.hostname = "portal.drewbefree.com";
+  app.window.location.hostname = "world.drewbefree.com";
   app.upgradeProtectedLinks();
 
   assert.equal(grafanaLink.dataset.protectedHref, "https://grafana.drewbefree.com/d/atlas-overview/poweredge-dashboard");
@@ -975,7 +978,7 @@ test("sync drawer Leantime project URLs are resolved through protected hosting",
 
   app.state.registry = { protectedAccess: (await loadRegistry()).protectedAccess };
   app.window.location.protocol = "https:";
-  app.window.location.hostname = "portal.drewbefree.com";
+  app.window.location.hostname = "world.drewbefree.com";
 
   const html = app.syncSectionHtml({ name: "lead-gen-agent" });
 

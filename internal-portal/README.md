@@ -45,7 +45,7 @@ Then open `http://atlas/`, `http://atlas/ecosystem/launcher.html`, or `http://at
 Direct ecosystem navigation shortcuts:
 
 - Hosted world URL: `https://world.drewbefree.com/` — Cloudflare Tunnel to the local PIN gateway
-- Hosted portal world path: `https://portal.drewbefree.com/ecosystem/world.html` when the full portal hostname is configured
+- Hosted portal world path: `https://world.drewbefree.com/world.html` when the full portal hostname is configured
 - Tailscale world fallback: `http://atlas/ecosystem/world.html`
 
 World view notes:
@@ -56,13 +56,13 @@ World view notes:
 - John Share runs as `john-share.service` on Atlas and binds to `http://127.0.0.1:8127`; do not publish it as a normal public live URL unless a protected proxy is explicitly configured.
 - The dedicated hosted world URL uses `internal-portal/pin_gateway.py` on `127.0.0.1:8137`; the PIN hash/session secret live in a local user environment file, not in git.
 
-- Hosted phone tree URL: `https://portal.drewbefree.com/ecosystem/tree.html`
-- Stable hosted tree alias: `https://portal.drewbefree.com/ecosystem-tree.html` or `https://portal.drewbefree.com/ecosystem-tree/`
+- Hosted phone tree URL: `https://world.drewbefree.com/tree.html`
+- Stable hosted tree alias: `https://world.drewbefree.com/tree.html` or `https://world.drewbefree.com/tree.html`
 - Tailscale tree fallback: `http://atlas/ecosystem/tree.html` or `http://atlas/ecosystem-tree.html`
 
 Project changelog shortcuts:
 
-- Hosted phone URL: `https://portal.drewbefree.com/ecosystem/changelog.html`
+- Hosted phone URL: `https://world.drewbefree.com/changelog.html`
 - Tailscale fallback: `http://atlas/ecosystem/changelog.html`
 - Generator: `python3 scripts/generate_project_changelog.py --output internal-portal/changelog.html`
 - Logoff hook: `./update-session-logs.sh ...` regenerates `internal-portal/changelog.html` after updating touched repo session logs.
@@ -88,7 +88,7 @@ The first viewport includes priority access tiles for:
 - AI Token Dashboard: `http://atlas:7474`
 - Leantime: `http://100.71.165.80:8095`
 - Hermes: `http://100.71.165.80:9119`, a Tailscale-only user-level nginx proxy with Basic Auth.
-- Hermes WebUI / Hermex backend: `http://100.71.165.80:9121`, Tailscale-only with WebUI password auth.
+- Hermes WebUI / Hermex backend: `https://hermes.drewbefree.com`, Tailscale-only with WebUI password auth.
 
 On mobile, the navigator is an off-canvas sidebar opened by the fixed menu button. Priority links remain visible above filters so operational surfaces are not buried in the directory.
 
@@ -99,29 +99,29 @@ The private Command Center launcher shows compact live state on the cards Drew o
 - Lead Desk reads `http://atlas:8017/api/dashboard` locally and shows high-fit, draft-ready, and manual-reply counts.
 - Grafana tries `http://atlas:3001/api/health` locally and shows `UP` or `DOWN` with the Grafana version when the browser is allowed to read it. If browser CORS blocks the health API, the launcher falls back to a Grafana PNG asset beacon and still shows a reliable `UP`/`DOWN` signal.
 
-When the launcher is opened through `https://portal.drewbefree.com/`, those checks use the protected aliases:
+When the launcher is opened through `https://world.drewbefree.com/`, those checks use the protected aliases:
 
-- `https://portal.drewbefree.com/api/dashboard`
-- `https://portal.drewbefree.com/api/health`
+- `https://world.drewbefree.com/api/dashboard`
+- `https://world.drewbefree.com/api/health`
 
-Keep hosted live checks same-origin on `portal.drewbefree.com`. Cross-origin requests to other Cloudflare Access applications, such as `leads.drewbefree.com`, can be redirected to the Access login flow and blocked by browser CORS before the launcher can read a useful response.
+Keep hosted live checks same-origin on `world.drewbefree.com`. Cross-origin requests to other Cloudflare Access applications, such as `leads.drewbefree.com`, can be redirected to the Access login flow and blocked by browser CORS before the launcher can read a useful response.
 
 The Lead Desk API path must be routed before the Lead Desk frontend route in `cloudflared` ingress, otherwise `/api/dashboard` is handled by the Next.js frontend and returns 404.
 
-## Cloudflare Access hosted route
+## PIN-gated hosted route
 
-The portal can also be reached through Cloudflare Access at:
+The portal can also be reached through the active PIN-gated hostname at:
 
-- `https://portal.drewbefree.com/`
-- `https://portal.drewbefree.com/ecosystem/`
+- `https://world.drewbefree.com/`
+- `https://world.drewbefree.com/index.html`
 
 The private Command Center-style launcher lives at `launcher.html` and should be
 the daily front door once Cloudflare is configured:
 
-- Hosted launcher: `https://portal.drewbefree.com/` -> `http://127.0.0.1/` -> `/ecosystem/launcher.html`
+- Hosted launcher: `https://world.drewbefree.com/launcher.html` -> `http://127.0.0.1:8137/launcher.html`
 - Atlas/Tailscale fallback: `http://atlas/ecosystem/launcher.html`
 
-When opened from a protected `*.drewbefree.com` hostname, priority links prefer HTTPS Cloudflare Access aliases for Lead Desk, the Atlas wiki, Grafana, AI Token Dashboard, Leantime, and Hermes. Atlas/Tailscale HTTP links remain the fallback and source-of-truth origins.
+When opened from `world.drewbefree.com`, priority links prefer current working routes. Services without active Cloudflare tunnel hostnames, such as Hermes WebUI and Mission Control, remain direct Tailscale links.
 
 If DNS must be created manually in the Cloudflare dashboard, add proxied CNAME records pointing at the Atlas tunnel target:
 
@@ -131,7 +131,6 @@ grafana    CNAME 188e5c59-c931-49a2-84c9-6646aadcd3c9.cfargotunnel.com
 prometheus CNAME 188e5c59-c931-49a2-84c9-6646aadcd3c9.cfargotunnel.com
 tokens     CNAME 188e5c59-c931-49a2-84c9-6646aadcd3c9.cfargotunnel.com
 planning   CNAME 188e5c59-c931-49a2-84c9-6646aadcd3c9.cfargotunnel.com
-hermes     CNAME 188e5c59-c931-49a2-84c9-6646aadcd3c9.cfargotunnel.com
 scanner    CNAME 188e5c59-c931-49a2-84c9-6646aadcd3c9.cfargotunnel.com
 ```
 

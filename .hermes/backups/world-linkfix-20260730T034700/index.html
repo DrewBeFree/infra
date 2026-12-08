@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DrewBeFree Internal Ecosystem</title>
+  <meta name="theme-color" content="#141412">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#ecosystemMap" aria-label="Internal Ecosystem home">
+      <img class="brand-avatar" src="assets/pixelated-drew.png" alt="" width="36" height="36">
+      <span>@DrewBeFree Ecosystem</span>
+    </a>
+    <nav aria-label="Portal sections">
+      <a href="launcher.html">Launcher</a>
+      <a href="world.html">World</a>
+      <a href="#ecosystemMap">Map</a>
+      <a href="#directorySection">Directory</a>
+      <a href="#docsSection">Docs</a>
+    </nav>
+    <div id="lastUpdated" class="updated-pill">Updated --</div>
+    <div id="networkStatusLabel" class="network-pill"><span></span> Atlas/Tailscale only</div>
+  </header>
+
+  <div class="app-layout">
+    <input class="mobile-nav-check" id="mobileNavigator" type="checkbox" aria-hidden="true">
+    <label class="mobile-nav-button" for="mobileNavigator" aria-label="Open ecosystem navigator">
+      <span></span>
+      <span></span>
+      <span></span>
+    </label>
+    <label class="mobile-nav-backdrop" for="mobileNavigator" aria-label="Close ecosystem navigator"></label>
+    <aside class="side-nav" aria-label="Ecosystem navigation">
+      <div class="side-nav-inner">
+        <p class="eyebrow">Navigator</p>
+        <div id="sideNavGroups" class="side-nav-groups"></div>
+      </div>
+    </aside>
+
+    <main class="shell">
+    <section class="hero-panel">
+      <div>
+        <p class="eyebrow">Private ecosystem map</p>
+        <h1>Internal Ecosystem</h1>
+        <p class="lede">A sitemap-style control chart for every repo, service, dashboard, doc, deploy target, and next control hook in the DrewBeFree stack.</p>
+      </div>
+      <div class="boundary-card">
+        <span class="status-dot"></span>
+        <div>
+          <strong>Private by default</strong>
+          <span id="runtimeMode">Detecting runtime</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="ops-strip" aria-label="Registry summary">
+      <div>
+        <span id="repoCount">--</span>
+        <label>Repos</label>
+      </div>
+      <div>
+        <span id="serviceCount">--</span>
+        <label>Services</label>
+      </div>
+      <div>
+        <span id="dashboardCount">--</span>
+        <label>Dashboards</label>
+      </div>
+      <div>
+        <span id="sensitiveCount">--</span>
+        <label>Sensitive</label>
+      </div>
+      <a class="ops-link-card" id="leadDeskCard" href="http://100.71.165.80:3027/" data-protected-route="lead-desk" target="_blank" rel="noreferrer" title="3 likely leads / 9 total in Lead Desk">
+        <span id="likelyLeadCount">3</span>
+        <label>Likely Leads</label>
+      </a>
+    </section>
+
+    <section class="priority-links" aria-label="Priority operations links">
+      <a href="http://100.71.165.80:3027/" data-protected-route="lead-desk" target="_blank" rel="noreferrer">
+        <span>Lead Desk</span>
+        <strong>Morning leads</strong>
+      </a>
+      <a href="http://100.71.165.80:8096/dashboard/" data-protected-route="mission-control-dashboard" target="_blank" rel="noreferrer">
+        <span>Mission Control</span>
+        <strong>Tasks + timers</strong>
+      </a>
+      <a href="http://atlas:3001/d/atlas-overview/poweredge-dashboard" data-protected-route="grafana" target="_blank" rel="noreferrer">
+        <span>AI Dashboard</span>
+        <strong>Atlas metrics</strong>
+      </a>
+      <a href="http://atlas:7474" data-protected-route="ai-token-dashboard" target="_blank" rel="noreferrer">
+        <span>AI Token Dashboard</span>
+        <strong>Usage + costs</strong>
+      </a>
+      <a href="http://100.71.165.80:8095" data-protected-route="leantime" target="_blank" rel="noreferrer">
+        <span>Leantime</span>
+        <strong>Projects</strong>
+      </a>
+      <a href="http://100.71.165.80:9119" data-protected-route="hermes" target="_blank" rel="noreferrer">
+        <span>Hermes</span>
+        <strong>Dashboard</strong>
+      </a>
+      <a href="http://agents.drewbefree.com/" target="_blank" rel="noreferrer">
+        <span>Agent Atlas</span>
+        <strong>World + kanban</strong>
+      </a>
+    </section>
+
+    <section class="toolbar" aria-label="Portal filters">
+      <div class="search-wrap">
+        <input id="searchInput" type="search" placeholder="Search ecosystem" autocomplete="off">
+      </div>
+      <button id="filterButton" class="filter-trigger" type="button" aria-expanded="false" aria-controls="filterModal">
+        <span>Filters</span>
+        <small id="filterSummary">All / All</small>
+      </button>
+    </section>
+
+    <section id="ecosystemMap" class="collapsible-section" data-main-section="map" aria-label="Ecosystem infographic map">
+      <button class="section-head section-toggle" type="button" aria-expanded="false" aria-controls="ecosystemMapPanel">
+        <div>
+          <p class="eyebrow">Source of truth</p>
+          <h2>Map</h2>
+        </div>
+        <span id="mapSummary" class="result-count">Loading registry</span>
+      </button>
+      <div id="ecosystemMapPanel" class="section-body">
+        <div class="section-body-inner system-map-board">
+          <div class="sitemap-root">
+            <span class="root-kicker">Source of truth</span>
+            <strong>DrewBeFree Ecosystem</strong>
+            <small>Atlas registry</small>
+          </div>
+          <div id="systemMap" class="system-map" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="directorySection" class="collapsible-section" data-main-section="directory">
+      <button class="section-head section-toggle" type="button" aria-expanded="false" aria-controls="directoryPanel">
+        <div>
+          <p class="eyebrow">Directory</p>
+          <h2>Repositories</h2>
+        </div>
+        <span id="resultCount" class="result-count">-- visible</span>
+      </button>
+      <div id="directoryPanel" class="section-body">
+        <div id="repoGrid" class="section-body-inner catalog-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="opsSection" class="collapsible-section" data-main-section="operate">
+      <button class="section-head section-toggle" type="button" aria-expanded="false" aria-controls="opsPanel">
+        <div>
+          <p class="eyebrow">Operate</p>
+          <h2>Services & Dashboards</h2>
+        </div>
+      </button>
+      <div id="opsPanel" class="section-body">
+        <div id="opsGrid" class="section-body-inner ops-list"></div>
+      </div>
+    </section>
+
+    <section id="docsSection" class="collapsible-section" data-main-section="docs">
+      <button class="section-head section-toggle" type="button" aria-expanded="false" aria-controls="docsPanel">
+        <div>
+          <p class="eyebrow">Reference</p>
+          <h2>Docs</h2>
+        </div>
+      </button>
+      <div id="docsPanel" class="section-body">
+        <div id="docsList" class="section-body-inner docs-list"></div>
+      </div>
+    </section>
+    </main>
+  </div>
+
+  <template id="mapNodeTemplate">
+    <button class="map-node" type="button">
+      <span class="node-name"></span>
+      <span class="node-meta"></span>
+      <span class="node-host"></span>
+    </button>
+  </template>
+
+  <div id="filterModal" class="filter-modal" hidden>
+    <button id="filterBackdrop" class="filter-backdrop" type="button" aria-label="Close filters"></button>
+    <section class="filter-panel" role="dialog" aria-modal="true" aria-labelledby="filterTitle">
+      <div class="filter-panel-head">
+        <div>
+          <p class="eyebrow">View Controls</p>
+          <h2 id="filterTitle">Filters</h2>
+        </div>
+        <button id="closeFilters" class="drawer-close" type="button" aria-label="Close filters">Close</button>
+      </div>
+      <div class="filter-group">
+        <h3>Visibility</h3>
+        <div class="segmented" aria-label="Visibility filter">
+          <button class="is-active" data-filter="all" type="button">All</button>
+          <button data-filter="public" type="button">Public</button>
+          <button data-filter="private" type="button">Private</button>
+          <button data-filter="sensitive" type="button">Sensitive</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <h3>Type</h3>
+        <div class="segmented compact" aria-label="Category filter">
+          <button class="is-active" data-category="all" type="button">All</button>
+          <button data-category="app" type="button">Apps</button>
+          <button data-category="site" type="button">Sites</button>
+          <button data-category="agent" type="button">Agents</button>
+          <button data-category="infrastructure" type="button">Infra</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside id="detailDrawer" class="detail-drawer" aria-hidden="true" aria-label="Resource details">
+    <button id="closeDrawer" class="drawer-close" type="button" aria-label="Close details">Close</button>
+    <div id="drawerContent"></div>
+  </aside>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
