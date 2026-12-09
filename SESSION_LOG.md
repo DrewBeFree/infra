@@ -8,10 +8,10 @@
 - Backups: `.env` plus pre-move and post-publish Serve snapshots in `~/backups/vault-mcp/`. Mission-control README now points at :9443 (branch `docs/hermes-serve-9443`).
 
 **Where we stopped:**
-- Connector live at `https://atlas.tail401605.ts.net/mcp`; not yet added in Claude, ChatGPT or Grok.
+- Connector live at `https://atlas.tail401605.ts.net/mcp`. claude.ai connected and verified 19:58 (OAuth consent + 17 tools); ChatGPT and Grok not added yet.
 
 **Next up:**
-- Add the connector in each client. Optionally set Hermes `dashboard.public_url` so :9443 loads (it turns on Hermes's login gate).
+- Add the connector in ChatGPT and Grok. Merge PR #52. Optionally set Hermes `dashboard.public_url` so :9443 loads (it turns on Hermes's login gate).
 ## 2026-07-29 17:20 — Obsidian wiki backup ownership moved into infra
 
 **What we did:**
