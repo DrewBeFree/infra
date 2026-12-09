@@ -37,6 +37,18 @@ The token is both the static bearer token and the OAuth consent-page password.
 Rotate: generate a new value with `openssl rand -hex 32`, replace it in `.env`,
 `docker compose up -d`, then reconnect each client.
 
+## Backups
+
+| What | Where |
+|------|-------|
+| Compose, `.env.example`, README | this repo (git) |
+| `.env` (token) | `~/backups/vault-mcp/env.<timestamp>` (dir 700, file 600, local only) |
+| Tailscale Serve config before any change | `~/backups/vault-mcp/tailscale-serve.<timestamp>.json`; snapshot of 2026-12-08 = Hermes only; restore with `tailscale serve --bg --https=443 http://127.0.0.1:9119` (tailnet only, never `funnel`) |
+| Vault | existing hourly snapshots, see `../obsidian/` (this service never writes to it) |
+| Search index | not backed up; rebuilt from the vault on start |
+
+Take a fresh `.env` copy after rotating the token, and a fresh Serve snapshot before changing Serve or Funnel.
+
 ## Rules
 
 - `.env` is gitignored and `chmod 600`. Never commit it.
