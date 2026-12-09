@@ -1,3 +1,17 @@
+## 2026-12-09 — vault-mcp v1.1.0: AI chat inbox (write to one folder)
+
+**What we did:**
+- Backed up `.env` and `docker-compose.yml` to `~/backups/vault-mcp/*-before-write`.
+- Created `/home/drew/wiki/inbox/ai-chats` (drew:drew) and bind-mounted it `:rw` over the read-only vault; masks kept.
+- `READONLY_MODE=false`, `MEMORY_ENABLED=false`, `DISABLED_TOOLS` leaves only `vault_write_note` as a write tool.
+- Verified over the public URL: 18 tools, a write to the inbox landed on disk, writes elsewhere refused (`EROFS`); test note removed.
+
+**Where we stopped:**
+- Live on Atlas; branch `feat/vault-mcp-ai-chat-inbox` with a draft PR, not merged.
+
+**Next up:**
+- Review and merge the PR. Reconnect or refresh the connector in each client so it sees `vault_write_note`.
+
 ## 2026-12-08 — vault-mcp published (read-only Obsidian connector)
 
 **What we did:**
