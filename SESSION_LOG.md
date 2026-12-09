@@ -1,3 +1,17 @@
+## 2026-12-08 — vault-mcp (read-only Obsidian connector), not yet published
+
+**What we did:**
+- Added `vault-mcp/`: Vault Cortex v1.3.0 pinned by digest, vault mounted `:ro`, READONLY_MODE=true, MEMORY_ENABLED=false, on 127.0.0.1:8765, restart unless-stopped.
+- Hid `private/`, `personal/` and `wiki-external-backups/` with empty read-only tmpfs mounts inside the container. 727 notes are readable, and searches, lists and reads of those folders return nothing.
+- Audited what reaches Hermes on :443. Backed up `.env` and the Serve config to `~/backups/vault-mcp/`.
+
+**Where we stopped:**
+- Hermes NOT moved: `:8443` is n8n via root-owned system nginx (`n8n-tailscale`). No Funnel yet.
+- Branch `feat/vault-mcp` has local commits, not pushed.
+
+**Next up:**
+- Decide Hermes's new tailnet-only port (or move n8n with sudo), then move Hermes, Funnel 443 for vault-mcp, and run the HTTPS checks.
+
 ## 2026-07-29 17:20 — Obsidian wiki backup ownership moved into infra
 
 **What we did:**
