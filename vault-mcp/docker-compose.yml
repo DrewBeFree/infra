@@ -1,0 +1,68 @@
+# Vault Cortex — read-only MCP connector for the Obsidian vault on Atlas.
+#
+# Upstream: https://github.com/aliasunder/vault-cortex (deploy/local template)
+# Image is pinned to a release tag AND digest. To upgrade, change both
+# together after reading the upstream CHANGELOG, then:
+#   docker compose up -d
+#
+# Settings live in .env (gitignored, chmod 600). See .env.example.
+# Published on 127.0.0.1 only; Tailscale Funnel is the public HTTPS front.
+
+name: vault-mcp
+
+services:
+  vault-cortex:
+    image: ghcr.io/aliasunder/vault-cortex:v1.3.0@sha256:2dff02942aee07b4af8b730ae9d0510ed3f4a689e4a1ca06f14a86ca79ffb720
+    container_name: vault-mcp
+    restart: unless-stopped
+    environment:
+      PORT: "8000"
+      HOST: "0.0.0.0"
+      VAULT_PATH: /vault
+      INDEX_DB_PATH: /data/index.db
+      MCP_AUTH_TOKEN: "${MCP_AUTH_TOKEN:?Set MCP_AUTH_TOKEN in .env}"
+      PUBLIC_URL: "${PUBLIC_URL:?Set PUBLIC_URL in .env}"
+      # One proxy we control (Tailscale Serve/Funnel) writes X-Forwarded-For.
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      TRUST_FORWARDED_HOPS: ${TRUST_FORWARDED_HOPS:-0}
+      # Read-only: hide every vault-writing tool, no memory layer.
+      READONLY_MODE: ${READONLY_MODE:-true}
+      MEMORY_ENABLED: ${MEMORY_ENABLED:-false}
+      FILE_TOOLS_ENABLED: ${FILE_TOOLS_ENABLED:-true}
+      DISABLED_TOOLS: ${DISABLED_TOOLS:-}
+      EMBEDDING_ENABLED: ${EMBEDDING_ENABLED:-true}
+      RERANK_MODE: ${RERANK_MODE:-blended}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_DIR: ${LOG_DIR:-none}
+      TZ: ${TZ:-America/New_York}
+    volumes:
+      # Vault mounted read-only: the container cannot change it even if a
+      # write tool were somehow exposed.
+      - /home/drew/wiki:/vault:ro
+      # Hidden from the connector: an empty, read-only tmpfs covers each of
+      # these folders inside the container, so the server sees them as empty.
+      # The real folders on the host are untouched. (v1.3.0 has no
+      # exclude-folder setting.) No symlinks elsewhere in the vault point into
+      # them, as checked 2026-12-08; re-check if that changes.
+      - { type: tmpfs, target: /vault/private, read_only: true, tmpfs: { size: 65536 } }
+      - { type: tmpfs, target: /vault/personal, read_only: true, tmpfs: { size: 65536 } }
+      - { type: tmpfs, target: /vault/wiki-external-backups, read_only: true, tmpfs: { size: 65536 } }
+      # Search index (SQLite + embeddings) lives in a named volume, not the vault.
+      - mcp_data:/data
+    ports:
+      - "127.0.0.1:${PORT:-8765}:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  mcp_data:
