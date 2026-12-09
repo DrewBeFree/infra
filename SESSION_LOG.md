@@ -1,3 +1,18 @@
+## 2026-12-09 03:10 — vault-mcp AI chat inbox shipped and verified
+
+**What we did:**
+- vault-mcp v1.1.0: `/home/drew/wiki/inbox/ai-chats` bind-mounted read-write over the read-only vault; `READONLY_MODE=false`, `MEMORY_ENABLED=false`, `DISABLED_TOOLS` leaves `vault_write_note` as the only write tool; private/personal/backup masks kept.
+- Backed up `.env` and `docker-compose.yml` first (`~/backups/vault-mcp/*-before-write`).
+- Verified over the public URL: 18 tools; a write to the inbox landed on disk; writes to other folders, the vault root, `private/` and a `../` path refused (`EROFS`).
+- End to end: Claude, ChatGPT and Grok each wrote a note to `inbox/ai-chats/` after refreshing their connectors; all test notes deleted.
+- Added `vault-mcp/CHANGELOG.md` (v1.0.0, v1.1.0); PR #53 merged to main.
+
+**Where we stopped:**
+- No open items. Connector live at `https://atlas.tail401605.ts.net/mcp`, writing to `inbox/ai-chats/` only.
+
+**Next up:**
+- No pending work.
+
 ## 2026-12-08 — vault-mcp published (read-only Obsidian connector)
 
 **What we did:**

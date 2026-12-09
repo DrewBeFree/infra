@@ -1,4 +1,5 @@
-# Vault Cortex — read-only MCP connector for the Obsidian vault on Atlas.
+# Vault Cortex — MCP connector for the Obsidian vault on Atlas.
+# Read-only except inbox/ai-chats/, where AI clients can write notes (v1.1.0).
 #
 # Upstream: https://github.com/aliasunder/vault-cortex (deploy/local template)
 # Image is pinned to a release tag AND digest. To upgrade, change both
@@ -25,20 +26,25 @@ services:
       # One proxy we control (Tailscale Serve/Funnel) writes X-Forwarded-For.
       TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
       TRUST_FORWARDED_HOPS: ${TRUST_FORWARDED_HOPS:-0}
-      # Read-only: hide every vault-writing tool, no memory layer.
-      READONLY_MODE: ${READONLY_MODE:-true}
-      MEMORY_ENABLED: ${MEMORY_ENABLED:-false}
-      FILE_TOOLS_ENABLED: ${FILE_TOOLS_ENABLED:-true}
-      DISABLED_TOOLS: ${DISABLED_TOOLS:-}
+      # Write access: vault_write_note only. Fixed here, not taken from .env, so a
+      # stray .env value can't turn other write tools back on. The read-only
+      # mounts below are what really limit writes to inbox/ai-chats/.
+      READONLY_MODE: "false"
+      MEMORY_ENABLED: "false"
+      FILE_TOOLS_ENABLED: "true"
+      DISABLED_TOOLS: "vault_patch_note,vault_replace_in_note,vault_delete_span,vault_replace_span,vault_insert_at_anchor,vault_delete_note,vault_move_note,vault_update_properties,vault_create_task,vault_update_task,vault_write_file,vault_delete_file,vault_move_file"
       EMBEDDING_ENABLED: ${EMBEDDING_ENABLED:-true}
       RERANK_MODE: ${RERANK_MODE:-blended}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       LOG_DIR: ${LOG_DIR:-none}
       TZ: ${TZ:-America/New_York}
     volumes:
-      # Vault mounted read-only: the container cannot change it even if a
-      # write tool were somehow exposed.
+      # Vault mounted read-only: writes anywhere else fail at the filesystem.
       - /home/drew/wiki:/vault:ro
+      # The one writable folder, bind-mounted read-write on top of the
+      # read-only vault. Host folder is drew:drew 775; the container runs as
+      # UID 1000 (= drew), so no permission changes were needed.
+      - /home/drew/wiki/inbox/ai-chats:/vault/inbox/ai-chats:rw
       # Hidden from the connector: an empty, read-only tmpfs covers each of
       # these folders inside the container, so the server sees them as empty.
       # The real folders on the host are untouched. (v1.3.0 has no
