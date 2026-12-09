@@ -3,7 +3,7 @@
 **What we did:**
 - Added `vault-mcp/`: Vault Cortex v1.3.0 pinned by digest, vault `:ro`, READONLY_MODE=true, MEMORY_ENABLED=false, 127.0.0.1:8765.
 - Hid `private/`, `personal/`, `wiki-external-backups/` with read-only tmpfs mounts; 727 notes readable.
-- Moved Hermes's tailnet-only Serve from :443 to :9443 (it already returned 400 Invalid Host there; `dashboard.public_url` is empty).
+- Moved Hermes's tailnet-only Serve from :443 to :9443, routed through the mobile-proxy nginx (it rewrites Host), so the dashboard now loads; browser-tested Chat WebSockets. `dashboard.public_url` left empty (setting it would break World Atlas).
 - Turned on Funnel 443 → vault-mcp. Public checks pass: no-auth 401, token works, 17 read-only tools, OAuth issuer https, :9443 not public.
 - Backups: `.env` plus pre-move and post-publish Serve snapshots in `~/backups/vault-mcp/`. Mission-control README now points at :9443 (branch `docs/hermes-serve-9443`).
 
@@ -11,7 +11,7 @@
 - Connector live at `https://atlas.tail401605.ts.net/mcp`. claude.ai connected and verified 19:58 (OAuth consent + 17 tools); ChatGPT and Grok not added yet.
 
 **Next up:**
-- Add the connector in ChatGPT and Grok. Merge PR #52. Optionally set Hermes `dashboard.public_url` so :9443 loads (it turns on Hermes's login gate).
+- Add the connector in ChatGPT and Grok.
 
 ## 2026-07-29 17:20 — Obsidian wiki backup ownership moved into infra
 
