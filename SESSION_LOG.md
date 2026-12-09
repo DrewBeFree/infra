@@ -1,3 +1,16 @@
+## 2026-12-09 03:20 — vault-mcp v1.2.0: save-chat skill and instructions
+
+**What we did:**
+- Added `vault-mcp/clients/`: Claude skill `save-chat-to-vault`, paste-in custom instructions for ChatGPT/Grok, setup README; one shared note format for `inbox/ai-chats/`.
+- Dry-ran the format through `vault_write_note` (frontmatter OK, existing path refused); sample deleted.
+- Regenerated `internal-portal/changelog.html` (missed after the earlier vault-mcp merges).
+
+**Where we stopped:**
+- Draft PR open, not merged. Skill zip and instructions not yet installed in the apps.
+
+**Next up:**
+- Upload the skill to Claude, paste instructions into ChatGPT and Grok, set vault_write_note to Always allow; merge the PR.
+
 ## 2026-12-09 03:10 — vault-mcp AI chat inbox shipped and verified
 
 **What we did:**
