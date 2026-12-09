@@ -12,6 +12,7 @@
 
 **Next up:**
 - Add the connector in ChatGPT and Grok. Merge PR #52. Optionally set Hermes `dashboard.public_url` so :9443 loads (it turns on Hermes's login gate).
+
 ## 2026-07-29 17:20 — Obsidian wiki backup ownership moved into infra
 
 **What we did:**
