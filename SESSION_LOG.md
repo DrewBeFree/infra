@@ -1,17 +1,17 @@
-## 2026-12-08 — vault-mcp (read-only Obsidian connector), not yet published
+## 2026-12-08 — vault-mcp published (read-only Obsidian connector)
 
 **What we did:**
-- Added `vault-mcp/`: Vault Cortex v1.3.0 pinned by digest, vault mounted `:ro`, READONLY_MODE=true, MEMORY_ENABLED=false, on 127.0.0.1:8765, restart unless-stopped.
-- Hid `private/`, `personal/` and `wiki-external-backups/` with empty read-only tmpfs mounts inside the container. 727 notes are readable, and searches, lists and reads of those folders return nothing.
-- Audited what reaches Hermes on :443. Backed up `.env` and the Serve config to `~/backups/vault-mcp/`.
+- Added `vault-mcp/`: Vault Cortex v1.3.0 pinned by digest, vault `:ro`, READONLY_MODE=true, MEMORY_ENABLED=false, 127.0.0.1:8765.
+- Hid `private/`, `personal/`, `wiki-external-backups/` with read-only tmpfs mounts; 727 notes readable.
+- Moved Hermes's tailnet-only Serve from :443 to :9443 (it already returned 400 Invalid Host there; `dashboard.public_url` is empty).
+- Turned on Funnel 443 → vault-mcp. Public checks pass: no-auth 401, token works, 17 read-only tools, OAuth issuer https, :9443 not public.
+- Backups: `.env` plus pre-move and post-publish Serve snapshots in `~/backups/vault-mcp/`. Mission-control README now points at :9443 (branch `docs/hermes-serve-9443`).
 
 **Where we stopped:**
-- Hermes NOT moved: `:8443` is n8n via root-owned system nginx (`n8n-tailscale`). No Funnel yet.
-- Branch `feat/vault-mcp` has local commits, not pushed.
+- Connector live at `https://atlas.tail401605.ts.net/mcp`; not yet added in Claude, ChatGPT or Grok.
 
 **Next up:**
-- Decide Hermes's new tailnet-only port (or move n8n with sudo), then move Hermes, Funnel 443 for vault-mcp, and run the HTTPS checks.
-
+- Add the connector in each client. Optionally set Hermes `dashboard.public_url` so :9443 loads (it turns on Hermes's login gate).
 ## 2026-07-29 17:20 — Obsidian wiki backup ownership moved into infra
 
 **What we did:**

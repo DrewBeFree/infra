@@ -13,15 +13,24 @@ to remote MCP clients (claude.ai, ChatGPT, Grok) as a custom connector.
 | Hidden folders | `private/`, `personal/`, `wiki-external-backups/`, each covered by an empty read-only tmpfs in the container |
 | Readable | 727 notes (+ `.canvas`/`.base` files via file tools), as of 2026-12-08 |
 | Index | named volume `vault-mcp_mcp_data` (not in the vault) |
-| Public front | **Not published yet.** Planned: Tailscale Funnel on 443 → `PUBLIC_URL` in `.env` |
+| Public front | Tailscale **Funnel** `https://atlas.tail401605.ts.net` (443) → `127.0.0.1:8765` |
+| Connector URL | `https://atlas.tail401605.ts.net/mcp` (OAuth; consent password = token) |
 
-## Publishing blocker (2026-12-08)
+## Tailscale layout on Atlas (since 2026-12-08)
 
-`atlas.tail401605.ts.net:443` is the tailnet-only Serve for Hermes
-(`/` → `127.0.0.1:9119`). Funnel is set per host:port, so Hermes has to move
-first. `:8443` is **not** free: the system nginx (`/etc/nginx/sites-available/n8n-tailscale`,
-root-owned) serves n8n there on `100.71.165.80:8443`. Pick another tailnet-only
-port for Hermes, or move n8n first (that needs sudo).
+| Port | Mode | Target |
+|------|------|--------|
+| 443 | **Funnel (public)** | vault-mcp `127.0.0.1:8765` |
+| 9443 | Serve, tailnet only | Hermes dashboard `127.0.0.1:9119` (moved from 443) |
+| 8443 | not Tailscale | system nginx `n8n-tailscale` → n8n (untouched) |
+
+Hermes over the Serve answers `400 Invalid Host header` (it did on 443 too):
+`dashboard.public_url` in `~/.hermes/config.yaml` is empty. Setting it to
+`https://atlas.tail401605.ts.net:9443` would fix that, but it also turns on
+Hermes's login gate, so it's a separate change. `hermes.drewbefree.com` (Cloudflare)
+and the tailnet mobile proxy `http://100.71.165.80:9119` don't use the Serve.
+
+Unpublish: `tailscale funnel --https=443 off`.
 
 ## Operate
 
@@ -43,7 +52,7 @@ Rotate: generate a new value with `openssl rand -hex 32`, replace it in `.env`,
 |------|-------|
 | Compose, `.env.example`, README | this repo (git) |
 | `.env` (token) | `~/backups/vault-mcp/env.<timestamp>` (dir 700, file 600, local only) |
-| Tailscale Serve config before any change | `~/backups/vault-mcp/tailscale-serve.<timestamp>.json`; snapshot of 2026-12-08 = Hermes only; restore with `tailscale serve --bg --https=443 http://127.0.0.1:9119` (tailnet only, never `funnel`) |
+| Tailscale Serve config before any change | `~/backups/vault-mcp/tailscale-serve.<timestamp>.json`; `*-pre-move.json` = Hermes on 443 only; `*-post-publish.json` = current layout. Roll back: `tailscale funnel --https=443 off; tailscale serve --https=9443 off; tailscale serve --bg --https=443 http://127.0.0.1:9119` |
 | Vault | existing hourly snapshots, see `../obsidian/` (this service never writes to it) |
 | Search index | not backed up; rebuilt from the vault on start |
 
