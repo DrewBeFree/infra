@@ -39,6 +39,14 @@ services:
       # Vault mounted read-only: the container cannot change it even if a
       # write tool were somehow exposed.
       - /home/drew/wiki:/vault:ro
+      # Hidden from the connector: an empty, read-only tmpfs covers each of
+      # these folders inside the container, so the server sees them as empty.
+      # The real folders on the host are untouched. (v1.3.0 has no
+      # exclude-folder setting.) No symlinks elsewhere in the vault point into
+      # them, as checked 2026-12-08; re-check if that changes.
+      - { type: tmpfs, target: /vault/private, read_only: true, tmpfs: { size: 65536 } }
+      - { type: tmpfs, target: /vault/personal, read_only: true, tmpfs: { size: 65536 } }
+      - { type: tmpfs, target: /vault/wiki-external-backups, read_only: true, tmpfs: { size: 65536 } }
       # Search index (SQLite + embeddings) lives in a named volume, not the vault.
       - mcp_data:/data
     ports:

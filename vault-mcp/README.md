@@ -10,8 +10,18 @@ to remote MCP clients (claude.ai, ChatGPT, Grok) as a custom connector.
 | Local port | `127.0.0.1:8765` → container `8000` |
 | Vault mount | `/home/drew/wiki:/vault:ro` |
 | Mode | `READONLY_MODE=true`, `MEMORY_ENABLED=false` (17 read tools, no write tools) |
+| Hidden folders | `private/`, `personal/`, `wiki-external-backups/`, each covered by an empty read-only tmpfs in the container |
+| Readable | 727 notes (+ `.canvas`/`.base` files via file tools), as of 2026-12-08 |
 | Index | named volume `vault-mcp_mcp_data` (not in the vault) |
-| Public front | Tailscale Funnel → `PUBLIC_URL` in `.env` |
+| Public front | **Not published yet.** Planned: Tailscale Funnel on 443 → `PUBLIC_URL` in `.env` |
+
+## Publishing blocker (2026-12-08)
+
+`atlas.tail401605.ts.net:443` is the tailnet-only Serve for Hermes
+(`/` → `127.0.0.1:9119`). Funnel is set per host:port, so Hermes has to move
+first. `:8443` is **not** free: the system nginx (`/etc/nginx/sites-available/n8n-tailscale`,
+root-owned) serves n8n there on `100.71.165.80:8443`. Pick another tailnet-only
+port for Hermes, or move n8n first (that needs sudo).
 
 ## Operate
 
@@ -31,4 +41,6 @@ Rotate: generate a new value with `openssl rand -hex 32`, replace it in `.env`,
 
 - `.env` is gitignored and `chmod 600`. Never commit it.
 - Do not change the vault mount to `:rw`. Syncthing owns `/home/drew/wiki`.
+- To hide another folder, add a matching tmpfs line in `docker-compose.yml`, run `docker compose up -d`,
+  and confirm with `vault_search_by_folder`. First check that no symlink elsewhere in the vault points into it.
 - Upgrade by changing tag **and** digest together after reading upstream `CHANGELOG.md`.
