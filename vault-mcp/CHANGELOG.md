@@ -2,6 +2,15 @@
 
 Format: `v{major}.{minor}.{patch} · YYYY-MM-DD` (see `wiki/docs/workflows/versioning.md`).
 
+## v1.2.0 · 2026-12-09
+
+**Added:** client setup for saving chats to the vault (`clients/`).
+- Claude skill `save-chat-to-vault` (`clients/claude-skill/save-chat-to-vault/SKILL.md`; build the upload zip as `clients/README.md` describes).
+- Paste-in custom instructions for ChatGPT and Grok (`clients/custom-instructions.md`, 1,128 characters).
+- One shared note format: `inbox/ai-chats/YYYY-MM-DD-<app>-<topic>.md`, properties `title`/`source`/`date`/`tags`/`status`, sections Summary / Key details / Action items / Open questions, never overwrite another note, no secrets.
+
+**Verified:** a sample note in this format was written through `vault_write_note`; the frontmatter rendered correctly and a second write to the same path was refused ("note already exists"). The sample was deleted. No server changes.
+
 ## v1.1.0 · 2026-12-09
 
 **Added:** AI chat inbox. Claude, ChatGPT and Grok can save notes to `inbox/ai-chats/` with `vault_write_note`.

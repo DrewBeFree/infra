@@ -1,6 +1,6 @@
 # vault-mcp — Obsidian vault connector (read-only + AI chat inbox)
 
-**Version:** `v1.1.0 · 2026-12-09` (see [CHANGELOG.md](CHANGELOG.md))
+**Version:** `v1.2.0 · 2026-12-09` (see [CHANGELOG.md](CHANGELOG.md)). Client setup for saving chats: [clients/README.md](clients/README.md)
 
 [Vault Cortex](https://github.com/aliasunder/vault-cortex) serving `/home/drew/wiki`
 to remote MCP clients (claude.ai, ChatGPT, Grok) as a custom connector.
